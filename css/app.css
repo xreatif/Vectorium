@@ -1,0 +1,269 @@
+/* Palette from colorhunt.co/palette/0a0c091b1f1a2d3f0e8cb31d: near-black #0a0c09, charcoal #1b1f1a,
+   olive #2d3f0e and lime #8cb31d. Light mode derives paler tints of the same hue.
+   Lime is kept for the selection handles, the selected state and the download buttons.
+   The handles are the one decoration: a vector editor marks its selected object that way, so here they
+   mark the artboard.
+   test/unit/theme.test.js checks the contrast of every pair used below. */
+@font-face {
+  font-family: "Google Sans Flex";
+  src: url("../vendor/fonts/google-sans-flex.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#f7f9f2, #0a0c09);
+  --field: light-dark(#ffffff, #1b1f1a);
+  --gutter-fill: light-dark(#f1f1f0, #2a2c29);
+  --stage: light-dark(#e6ebda, #1b1f1a);
+  --ink: light-dark(#0a0c09, #e8eddc);
+  --muted: light-dark(#475239, #a7b394);
+  --line: light-dark(#d3dbc1, #2d3f0e);
+  --edge: light-dark(#6f7f4c, #6f8548);
+  --accent: light-dark(#4f6b0f, #8cb31d);
+  --btn: light-dark(#8cb31d, #8cb31d);
+  --btn-hover: light-dark(#a0c832, #a0c832);
+  --on-btn: light-dark(#0a0c09, #0a0c09);
+  --bad: light-dark(#a52a1c, #ff9c8c);
+  --warn: light-dark(#6b4a00, #f0c063);
+  --code-tag: light-dark(#4f6b0f, #9cc42c);
+  --code-name: light-dark(#1d6470, #83c5cc);
+  --code-string: light-dark(#8a4600, #f0c063);
+  --pad: clamp(1rem, 2.5vw, 1.75rem);
+  font-family: "Google Sans Flex", system-ui, sans-serif;
+  line-height: 1.4;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ground);
+  color: var(--ink);
+}
+
+button, input, textarea { font: inherit; color: inherit; }
+button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:hover { border-color: var(--ink); background: var(--stage); }
+button:active { background: var(--line); }
+.primary { background: var(--btn); border-color: var(--btn); color: var(--on-btn); }
+.primary:hover { background: var(--btn-hover); border-color: var(--btn-hover); }
+.primary:active { background: var(--btn); border-color: var(--on-btn); }
+
+/* Header */
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem max(var(--pad), env(safe-area-inset-right)) 0.25rem max(var(--pad), env(safe-area-inset-left));
+  border-bottom: 1px solid var(--line);
+}
+h1 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+.switch { display: grid; place-items: center end; min-width: 2.75rem; padding: 0; border: 0; }
+.switch:hover, .switch:active { background: none; }
+.track {
+  width: 2.5rem;
+  height: 1.375rem;
+  padding: 3px;
+  border: 1px solid var(--edge);
+  border-radius: 1rem;
+  background: var(--field);
+}
+.track::after {
+  content: "";
+  display: block;
+  width: 0.875rem;
+  height: 100%;
+  border-radius: 1rem;
+  background: var(--edge);
+  transition: translate 140ms ease-out;
+}
+.switch:hover .track { border-color: var(--ink); }
+.switch[aria-checked="true"] .track::after { translate: 1.0625rem 0; background: var(--accent); }
+
+/* Code editor. The coloured copy sits behind a see-through textarea and follows its
+   scrolling. The two must keep the same font, padding, wrapping and scrollbar space. */
+.editor {
+  height: 11rem;
+  display: grid;
+  grid-template: 100% / 100%;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  /* The number column is painted on the box itself, so it reaches the bottom also under short code. */
+  --gutter: calc(var(--digits, 2) * 1ch + 1.25rem);
+  background:
+    linear-gradient(var(--gutter-fill) 0 0) 0 0 / var(--gutter) 100% no-repeat,
+    var(--field);
+  font: 0.8125rem/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.editor:hover, .editor:focus-within { border-color: var(--accent); }
+.editor:focus-within { outline: 1px solid var(--accent); }
+.lines, textarea {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding: 0.75rem 0;
+  font: inherit;
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+  tab-size: 2;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  scrollbar-gutter: stable;
+}
+.lines { overflow: hidden; pointer-events: none; counter-reset: line; }
+.lines div { position: relative; min-height: 1.6em; padding: 0 0.75rem 0 calc(var(--gutter) + 0.75rem); counter-increment: line; }
+.lines div::before {
+  content: counter(line);
+  position: absolute;
+  left: 0;
+  width: var(--gutter);
+  text-align: center;
+  color: var(--muted);
+}
+textarea {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding-inline: calc(var(--gutter) + 0.75rem) 0.75rem;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  overflow: hidden auto;
+  scrollbar-color: var(--edge) transparent;
+  resize: none;
+  cursor: text;
+}
+/* Set by the app once the coloured copy is there, so the code stays readable without it. */
+.editor.live textarea { color: transparent; caret-color: var(--ink); }
+.editor.live textarea::selection { color: transparent; background: light-dark(#8cb31d66, #8cb31d55); }
+.tag { color: var(--code-tag); }
+.name { color: var(--code-name); }
+.string { color: var(--code-string); }
+.comment, .mark { color: var(--muted); }
+/* iOS zooms the page when a field with smaller text gets focus. */
+@supports (-webkit-touch-callout: none) {
+  .editor { font-size: 1rem; }
+}
+
+/* Two panels: the code on the left, the larger preview on the right. On a phone they stack. */
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.5rem; padding: 1rem var(--pad) var(--pad); }
+.source { display: flex; flex-direction: column; min-width: 0; }
+/* Both panels open with a title of the same height, so their boxes start on the same line. */
+.source label, h2 { margin: 0 0 0.5rem; font-size: 1rem; line-height: 1.4; font-weight: 600; }
+.download label { font-weight: 600; }
+.source > button { align-self: flex-start; margin-top: 0.75rem; }
+.source p { margin: 0.5rem 0 0; }
+.source p:empty, .issues:empty { display: none; }
+
+.issues { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+.issues b { color: var(--warn); }
+.issues .error b { color: var(--bad); }
+.issues code { overflow-wrap: anywhere; font-size: 0.9em; }
+
+.workspace { display: flex; flex-direction: column; min-width: 0; }
+
+.stage {
+  container-type: size;
+  height: min(26rem, 55dvh);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--stage);
+}
+/* The artboard takes the ratio of the code and as much of the canvas as that ratio allows. */
+.artboard {
+  --room: clamp(2rem, 12cqmin, 6rem);
+  aspect-ratio: var(--ratio, 1);
+  width: min(100cqw - var(--room), (100cqh - var(--room)) * var(--ratio, 1));
+  /* The usual checkerboard shows which parts of the file are transparent. */
+  background: #ffffff conic-gradient(#d4d4d4 25%, #ffffff 0 50%, #d4d4d4 0 75%, #ffffff 0) 0 0 / 1.5rem 1.5rem;
+  outline: 1px solid var(--accent);
+  position: relative;
+}
+.artboard::after {
+  --handle: 9px;
+  --dot: linear-gradient(var(--accent) 0 0);
+  content: "";
+  position: absolute;
+  inset: calc(var(--handle) / -2);
+  pointer-events: none;
+  background:
+    var(--dot) 0 0, var(--dot) 50% 0, var(--dot) 100% 0,
+    var(--dot) 0 50%, var(--dot) 100% 50%,
+    var(--dot) 0 100%, var(--dot) 50% 100%, var(--dot) 100% 100%;
+  background-size: var(--handle) var(--handle);
+  background-repeat: no-repeat;
+}
+.artboard img, .artboard svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#node-layer path { fill: #8cb31d; stroke: #0a0c09; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.details { display: flex; flex-direction: column; padding: 0.5rem 0; }
+.palette { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; min-width: 0; }
+.palette button { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; min-height: 0; padding: 0; border-color: transparent; border-radius: 4px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0; list-style: none; }
+.swatches input { display: block; width: 1.75rem; height: 1.75rem; padding: 0; border: 1px solid var(--edge); border-radius: 4px; background: none; overflow: hidden; cursor: pointer; }
+.swatches input:hover { border-color: var(--ink); }
+.swatches input::-webkit-color-swatch-wrapper { padding: 0; }
+.swatches input::-webkit-color-swatch { border: 0; border-radius: 0; }
+.swatches input::-moz-color-swatch { border: 0; border-radius: 0; }
+input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
+/* Fingers need more room than a mouse pointer. */
+@media (pointer: coarse) {
+  .swatches input { width: 2.75rem; height: 2.75rem; }
+  .palette button { width: 2.75rem; height: 2.75rem; }
+  input[type="checkbox"] { width: 1.5rem; height: 1.5rem; }
+}
+.check { flex: none; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-variant-numeric: tabular-nums; }
+
+.download { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 0.5rem; margin: 0; }
+.download label, .download input { grid-column: 1 / -1; }
+.download input { min-height: 2.75rem; width: 100%; padding: 0.5rem 0.75rem; border: 1px solid var(--edge); border-radius: 6px; background: var(--field); font-size: 1rem; }
+.download input:hover { border-color: var(--ink); }
+
+.toast {
+  position: fixed;
+  inset: auto 1rem calc(1rem + env(safe-area-inset-bottom));
+  margin: 0 auto;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--ground);
+}
+
+@media (min-width: 48rem) {
+  /* The page fills the window, so the code box runs to the bottom and the canvas takes what is left. */
+  body { height: 100dvh; min-height: 34rem; }
+  main { display: grid; grid-template-columns: minmax(15rem, 3fr) 7fr; gap: var(--pad); }
+  .source { min-height: 0; }
+  .editor { flex: 1; height: auto; min-height: 8rem; }
+  .stage { flex: 1; height: auto; min-height: 12rem; }
+  .download { grid-template-columns: auto minmax(5rem, 1fr) auto auto; }
+  .details { flex-direction: row; align-items: center; justify-content: space-between; gap: 1rem; }
+  .download label, .download button { white-space: nowrap; }
+  .download label, .download input { grid-column: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track::after { transition: none; }
+}

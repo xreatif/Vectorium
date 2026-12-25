@@ -1,0 +1,16 @@
+{
+  "name": "vectorium",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Turns SVG code into upload-ready vector icons (SVG and EPS).",
+  "scripts": {
+    "start": "node test/serve.js",
+    "test": "node --test test/unit/*.test.js",
+    "test:e2e": "node --test test/e2e/*.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0",
+    "playwright-core": "^1.66.1"
+  }
+}
