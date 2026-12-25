@@ -2,13 +2,15 @@
 
 Turn SVG code into clean SVG and EPS files for microstock. Vectorium runs in your browser, and your drawings are never uploaded.
 
-**Open it:** https://xreatif.github.io/vectorium/
+**Open it:** https://xreatif.github.io/Vectorium/
 
 ## Use
 
-1. Get the SVG code of one icon or flat background. To have an AI chat write it, give the chat [`skill/SKILL.md`](skill/SKILL.md) as a skill or as instructions.
-2. Paste the code into Vectorium and change the colors if you like.
-3. Download the SVG or EPS.
+1. Give your AI chat [`skill/SKILL.md`](skill/SKILL.md) as a skill or as instructions. This is needed only once.
+2. Click **Create prompt**, choose the ratio, style and palette, then paste the prompt into the chat and type your theme.
+3. Pick a concept by its number, and the chat writes the SVG code.
+4. Paste the code into Vectorium and change the colors if you like.
+5. Download the SVG or EPS.
 
 ## Output
 

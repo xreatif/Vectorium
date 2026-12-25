@@ -28,6 +28,7 @@
 <body>
   <header class="bar">
     <h1>Vectorium</h1>
+    <button type="button" id="open-prompt" aria-haspopup="dialog">Create prompt</button>
     <button type="button" id="theme" class="switch" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode">
       <span class="track" aria-hidden="true"></span>
     </button>
@@ -74,6 +75,40 @@
       </form>
     </section>
   </main>
+
+  <dialog id="prompt" class="prompt" aria-labelledby="prompt-title">
+    <form id="prompt-form" novalidate>
+      <h2 id="prompt-title">Create prompt</h2>
+      <fieldset>
+        <legend>Aspect ratio</legend>
+        <div class="options">
+          <label class="option"><input type="radio" name="ratio" value="1:1" checked>1:1</label>
+          <label class="option"><input type="radio" name="ratio" value="4:3">4:3</label>
+          <label class="option"><input type="radio" name="ratio" value="16:9">16:9</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Style</legend>
+        <div class="options">
+          <label class="option"><input type="radio" name="style" value="Line" checked>Line</label>
+          <label class="option"><input type="radio" name="style" value="Solid">Solid</label>
+          <label class="option"><input type="radio" name="style" value="Flat">Flat</label>
+          <label class="option"><input type="radio" name="style" value="Filled outline">Filled outline</label>
+          <label class="option"><input type="radio" name="style" value="Duotone">Duotone</label>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="palette-link">Color Hunt link</label>
+        <input id="palette-link" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="palette-message">
+        <ul id="palette-colors" class="colors" aria-label="Palette colors"></ul>
+        <p id="palette-message" role="status"></p>
+      </div>
+      <div class="actions">
+        <button type="button" id="close-prompt">Cancel</button>
+        <button type="submit" class="primary">Copy prompt</button>
+      </div>
+    </form>
+  </dialog>
   <p id="toast" class="toast" role="status" hidden></p>
 </body>
 </html>

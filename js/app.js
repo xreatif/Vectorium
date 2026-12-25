@@ -3,6 +3,7 @@ import { buildIcon } from './geometry.js';
 import { toEps, toSvg } from './export.js';
 import { difference } from './compare.js';
 import { highlight } from './highlight.js';
+import { conceptPrompt, readPalette } from './prompt.js';
 
 const $ = (id) => document.getElementById(id);
 const code = $('code');
@@ -198,7 +199,8 @@ async function writeClipboard(text) {
     field.value = text;
     field.style.position = 'fixed';
     field.style.opacity = '0';
-    document.body.append(field);
+    // An open dialog makes the rest of the page unselectable.
+    (document.querySelector('dialog[open]') ?? document.body).append(field);
     field.select();
     const copied = document.execCommand('copy');
     field.remove();
@@ -219,7 +221,7 @@ code.addEventListener('input', () => {
 });
 // Pasting works anywhere on the page, so nobody has to aim for the code box first.
 document.addEventListener('paste', (event) => {
-  if (event.target.closest?.('input, textarea')) return;
+  if (event.target.closest?.('input, textarea') || $('prompt').open) return;
   const text = event.clipboardData?.getData('text/plain');
   if (!text?.trim()) return;
   event.preventDefault();
@@ -239,6 +241,56 @@ $('name').addEventListener('change', () => {
 $('download').addEventListener('submit', (event) => event.preventDefault());
 $('save-svg').addEventListener('click', () => save('svg', toSvg(icon), 'image/svg+xml'));
 $('save-eps').addEventListener('click', () => save('eps', toEps(icon), 'application/postscript'));
+
+const dialog = $('prompt');
+const form = $('prompt-form');
+const SETTINGS = 'vectorium-prompt';
+
+function renderPromptColors() {
+  const text = $('palette-link').value;
+  const colors = readPalette(text);
+  $('palette-colors').replaceChildren(...colors.map((color) => {
+    const item = document.createElement('li');
+    item.style.background = color;
+    item.title = color;
+    item.setAttribute('aria-label', color);
+    return item;
+  }));
+  const wrong = Boolean(text.trim()) && !colors.length;
+  $('palette-message').textContent = wrong ? 'No colors found. Open one palette on Color Hunt and copy its link.' : '';
+  $('palette-link').setAttribute('aria-invalid', String(wrong));
+  return { colors, wrong };
+}
+
+try {
+  const saved = JSON.parse(localStorage.getItem(SETTINGS) ?? '{}');
+  for (const name of ['ratio', 'style']) {
+    const option = [...form.elements[name]].find((o) => o.value === saved[name]);
+    if (option) option.checked = true;
+  }
+  $('palette-link').value = saved.palette ?? '';
+} catch { /* Blocked or damaged storage leaves the defaults. */ }
+
+$('open-prompt').addEventListener('click', () => {
+  renderPromptColors();
+  dialog.showModal();
+});
+$('close-prompt').addEventListener('click', () => dialog.close());
+dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+$('palette-link').addEventListener('input', renderPromptColors);
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const { colors, wrong } = renderPromptColors();
+  if (wrong) return $('palette-link').focus();
+  const ratio = form.elements.ratio.value, style = form.elements.style.value;
+  try { localStorage.setItem(SETTINGS, JSON.stringify({ ratio, style, palette: $('palette-link').value.trim() })); } catch { /* The choices still last for this visit. */ }
+  if (await writeClipboard(conceptPrompt({ ratio, style, colors }))) {
+    dialog.close();
+    toast('Prompt copied. Paste it into the AI chat, then type your theme.');
+  } else {
+    $('palette-message').textContent = 'The browser blocked clipboard access. Allow it for this site, then try again.';
+  }
+});
 
 const systemDark = matchMedia('(prefers-color-scheme: dark)');
 const isDark = () => (document.documentElement.dataset.theme ?? (systemDark.matches ? 'dark' : 'light')) === 'dark';

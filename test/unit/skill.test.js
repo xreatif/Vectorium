@@ -50,3 +50,49 @@ test('every SVG example in SKILL.md passes Vectorium without errors, warnings or
     assert.deepEqual(icon.issues.filter((i) => i.level !== 'fixed'), []);
   }
 });
+
+test('SKILL.md asks first, and answers with code instead of an image', () => {
+  const [front] = text.match(/^---\n[\s\S]*?\n---/);
+  assert.match(front, /first asks about aspect ratio, color palette, style/);
+  assert.match(front, /never with a generated image/);
+  const ask = text.slice(text.indexOf('## Step 1: ask'), text.indexOf('## Step 2'));
+  for (const topic of ['Aspect ratio', 'Color palette', 'Style', 'Composition']) assert.ok(ask.includes(`**${topic}:**`), topic);
+  assert.ok(text.indexOf('Ask before you draw') < text.indexOf('## Step 1: ask') && text.includes('Do not call an image generation'));
+  assert.doesNotMatch(text, /choose one yourself|Ask only when the object is unclear/);
+});
+
+test('the canvases in SKILL.md have the ratio they are listed under', () => {
+  const rows = [...text.matchAll(/\| (\d+):(\d+) \| `0 0 (\d+) (\d+)` \| \((\d+), (\d+)\) \|/g)].map((m) => m.slice(1).map(Number));
+  assert.equal(rows.length, 3);
+  for (const [a, b, w, h, x, y] of rows) assert.deepEqual([w * b, x, y], [h * a, w / 2, h / 2]);
+});
+
+test('every style offered in the questions has rules, and the unsuitable ones are refused', () => {
+  const offered = [...text.match(/3\. \*\*Style:\*\* (A\. .*?) Describe/)[1].matchAll(/[A-Z]\. ([^.]+)\./g)].map((m) => m[1]);
+  assert.deepEqual(offered, ['Line', 'Solid', 'Flat', 'Filled outline', 'Duotone']);
+  for (const style of offered) assert.ok(text.includes(`\n| ${style} | `), style);
+  assert.match(text, /Never use a gradient, glassmorphism, realistic 3D or hand-drawn style/);
+});
+
+test('filled outline and duotone icons drawn by the rules stay within the point limit', async () => {
+  const PK = await loadPathKit();
+  const icons = {
+    outline: `<svg viewBox="0 0 64 64" stroke="#1d3b53" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="8" y="20" width="48" height="34" rx="4" fill="#f2a541"/>
+      <path d="M24 20V12H40V20" fill="none"/>
+      <path d="M8 32H56" fill="none"/>
+      <rect x="27" y="28" width="10" height="9" rx="2" fill="#ffd98e"/>
+    </svg>`,
+    duotone: `<svg viewBox="0 0 64 64">
+      <path fill="#0f766e" d="M8 30L32 10L56 30V34H8Z"/>
+      <rect x="14" y="34" width="36" height="20" fill="#99d5cd"/>
+      <rect x="27" y="40" width="10" height="14" fill="#0f766e"/>
+      <circle cx="32" cy="24" r="4" fill="#99d5cd"/>
+    </svg>`,
+  };
+  for (const [name, svg] of Object.entries(icons)) {
+    const icon = buildIcon(PK, parseIcon(svg, DOMParser));
+    assert.deepEqual(icon.issues.filter((i) => i.level !== 'fixed'), [], name);
+    assert.ok(countPoints(icon) <= 80, `${name}: ${countPoints(icon)}`);
+  }
+});

@@ -100,7 +100,7 @@ test('the page starts clean, with no example or hint in either panel', async () 
   assert.equal(await page.getAttribute('#code', 'placeholder'), null);
   assert.equal((await page.innerText('#stage')).trim(), '');
   assert.deepEqual((await page.innerText('main')).split(/\s*\n\s*/).filter(Boolean), ['SVG code', 'Preview']);
-  assert.deepEqual(await page.$$eval('button', (all) => all.filter((b) => b.offsetHeight).map((b) => b.id)), ['theme']);
+  assert.deepEqual(await page.$$eval('button', (all) => all.filter((b) => b.offsetHeight).map((b) => b.id)), ['open-prompt', 'theme']);
 });
 
 test('a wide background passes through whole, with its shortest side at 4000', async () => {
@@ -228,6 +228,43 @@ test('only the box itself switches the path points, not its text', async () => {
   await page.keyboard.press('Space');
   assert.equal(await box.isChecked(), false);
 });
+
+for (const [label, host, options] of [['desktop', '127.0.0.1', {}], ['a phone', '127.0.0.1', { viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true }], ['an address that is not secure', '0.0.0.0', {}]]) {
+  test(`the prompt settings are copied and remembered on ${label}`, async () => {
+    const page = await open(options);
+    await page.goto(base.replace('127.0.0.1', host));
+    await page.waitForSelector('#editor.live');
+    await page.click('#open-prompt');
+    await page.getByRole('radio', { name: '4:3' }).check();
+    await page.getByRole('radio', { name: 'Duotone' }).check();
+    await page.fill('#palette-link', 'https://colorhunt.co/palettes/popular');
+    await page.click('#prompt .primary');
+    assert.match(await page.textContent('#palette-message'), /No colors found/);
+    assert.ok(await page.isVisible('#prompt'));
+    await page.fill('#palette-link', 'https://colorhunt.co/palette/0a0c091b1f1a2d3f0e8cb31d');
+    assert.equal(await page.locator('#palette-colors li').count(), 4);
+    assert.equal(await page.textContent('#palette-message'), '');
+    const box = await page.$eval('#prompt', (el) => [el.scrollWidth <= el.clientWidth, el.getBoundingClientRect().right <= innerWidth]);
+    assert.deepEqual(box, [true, true]);
+    await page.screenshot({ path: `${out}prompt-${label.replaceAll(' ', '-')}.png` });
+    await page.click('#prompt .primary');
+    await page.waitForSelector('#toast:visible');
+    assert.ok(await page.isHidden('#prompt'));
+    await page.focus('#code');
+    await page.keyboard.press('Control+V');
+    const pasted = await page.inputValue('#code');
+    assert.match(pasted, /4:3, viewBox="0 0 96 72"\n- Style: Duotone\n- Color palette: #0a0c09 #1b1f1a #2d3f0e #8cb31d\n/);
+    assert.ok(pasted.endsWith('Theme: '));
+    await page.reload();
+    await page.waitForSelector('#editor.live');
+    await page.click('#open-prompt');
+    assert.ok(await page.getByRole('radio', { name: 'Duotone' }).isChecked());
+    assert.equal(await page.locator('#palette-colors li').count(), 4);
+    await page.keyboard.press('Escape');
+    assert.ok(await page.isHidden('#prompt'));
+    await page.context().close();
+  });
+}
 
 test('scripts in pasted code never run', async () => {
   const page = await open();

@@ -71,11 +71,11 @@ button:active { background: var(--line); }
 .bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 0.75rem;
   padding: 0.25rem max(var(--pad), env(safe-area-inset-right)) 0.25rem max(var(--pad), env(safe-area-inset-left));
   border-bottom: 1px solid var(--line);
 }
-h1 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+h1 { margin: 0 auto 0 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
 .switch { display: grid; place-items: center end; min-width: 2.75rem; padding: 0; border: 0; }
 .switch:hover, .switch:active { background: none; }
 .track {
@@ -238,6 +238,34 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
 .download label, .download input { grid-column: 1 / -1; }
 .download input { min-height: 2.75rem; width: 100%; padding: 0.5rem 0.75rem; border: 1px solid var(--edge); border-radius: 6px; background: var(--field); font-size: 1rem; }
 .download input:hover { border-color: var(--ink); }
+
+/* Prompt settings */
+.prompt {
+  width: min(30rem, 100% - 2rem);
+  padding: 1.25rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--ground);
+  color: var(--ink);
+}
+.prompt::backdrop { background: #0a0c09a6; }
+.prompt form { display: grid; gap: 1.25rem; }
+.prompt h2 { margin: 0; font-size: 1.125rem; }
+.prompt fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.prompt legend, .field label { display: block; margin: 0 0 0.5rem; padding: 0; font-weight: 600; }
+.options { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.option { position: relative; display: grid; place-items: center; min-height: 2.75rem; padding: 0 0.875rem; border: 1px solid var(--edge); border-radius: 6px; cursor: pointer; }
+.option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.option:hover { border-color: var(--ink); }
+.option:has(:checked) { border-color: var(--accent); background: var(--stage); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
+.option:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.field input { width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--edge); border-radius: 6px; background: var(--field); font-size: 1rem; }
+.field input:hover { border-color: var(--ink); }
+.field p { margin: 0.5rem 0 0; color: var(--bad); }
+.field p:empty, .colors:empty { display: none; }
+.colors { display: flex; margin: 0.5rem 0 0; padding: 0; list-style: none; border: 1px solid var(--edge); border-radius: 4px; overflow: hidden; }
+.colors li { flex: 1; height: 1.75rem; }
+.actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
 
 .toast {
   position: fixed;
